@@ -1,0 +1,420 @@
+AI-ENABLED SUSPENSION DIGITAL TWIN WITH SENSOR FUSION FOR RIDE COMFORT
+PREDICTION
+
+PROJECT REPORT
+
+Prepared by: Keerthana T Programme: B.E. Computer Science and
+Engineering Institution: Panimalar Engineering College, Chennai Project:
+PS 12 Internship Project
+
+1.  ABSTRACT
+
+This project presents a prototype of an AI-enabled suspension digital
+twin designed to analyse vehicle vibration and estimate
+ride-comfort-related acceleration. A digital twin is a software
+representation of a physical system. In this project, a quarter-car
+suspension model is used to represent the vertical behaviour of a
+vehicle suspension system. Sensor data can be uploaded as a CSV file,
+processed, visualised and compared with the simulated response.
+
+The prototype combines signal-processing techniques, a physics-based
+suspension model and a machine-learning model. The sensor-processing
+stage synchronises timestamped samples, applies filtering and identifies
+possible data dropouts. The physics model estimates suspension response
+under selected road and vehicle conditions. A Random Forest regression
+model estimates the root mean square (RMS) body-acceleration metric from
+simulated scenarios.
+
+The dashboard provides controls for road condition, vehicle speed,
+sprung mass, suspension damping and sampling frequency. It also displays
+measured acceleration, digital-twin output, model estimate and
+diagnostic plots. The current implementation is a demonstration
+prototype. Its machine-learning training labels are generated from the
+physics model, and the supplied sample CSV is synthetic. Therefore, the
+results should not be interpreted as validated measurements from a real
+vehicle.
+
+2.  INTRODUCTION
+
+Vehicle suspension systems help isolate the vehicle body and passengers
+from road disturbances. Road roughness, vehicle speed, sprung mass and
+suspension damping influence the vibration experienced inside a vehicle.
+Analysing these vibrations can help engineers understand suspension
+behaviour and investigate ride comfort.
+
+A digital twin can provide a virtual environment for studying a physical
+system. When sensor measurements are combined with a mathematical model,
+the model output can be compared with observed behaviour. Machine
+learning can also be used to estimate selected performance indicators
+from generated or recorded data.
+
+This project develops a software prototype for suspension analysis. It
+uses a quarter-car model as the physics foundation and a Streamlit
+dashboard as the user interface. The project is intended for learning,
+demonstration and further development. It is not a certified vehicle
+testing or safety system.
+
+3.  PROBLEM STATEMENT
+
+Suspension vibration analysis may require the interpretation of sensor
+measurements under different road and vehicle conditions. Raw sensor
+signals can contain noise, missing samples and irregularities. A
+standalone simulation may not reflect the characteristics of uploaded
+measurements, while raw sensor plots alone may not explain the expected
+physical response.
+
+The project addresses this challenge by creating a prototype workflow
+that processes acceleration data, simulates suspension behaviour,
+estimates an RMS acceleration metric and presents the outputs in a
+single dashboard. A future version can improve the system through
+multi-sensor fusion and validation with real vehicle data.
+
+4.  OBJECTIVES
+
+The main objectives are:
+
+1.  Develop a quarter-car suspension model to represent vertical vehicle
+    dynamics.
+
+2.  Accept timestamped acceleration measurements through CSV upload.
+
+3.  Process sensor data through synchronisation, filtering and dropout
+    checks.
+
+4.  Simulate suspension response for selected road and vehicle
+    parameters.
+
+5.  Train a machine-learning regression model to estimate RMS body
+    acceleration.
+
+6.  Display sensor measurements, simulation outputs and model estimates
+    in a dashboard.
+
+7.  Provide plots and diagnostic information to support comparison and
+    evaluation.
+
+8.  Identify limitations and define improvements required for real-world
+    deployment.
+
+9.  SCOPE OF THE PROJECT
+
+The current prototype focuses on offline analysis of uploaded CSV data
+and physics-based simulation. It allows the user to change selected
+vehicle and road parameters and observe the corresponding outputs.
+
+The scope includes: - CSV-based acceleration input. - Timestamp and
+vertical-acceleration column selection. - Signal filtering and basic
+dropout detection. - Quarter-car suspension simulation. - Random Forest
+regression for an RMS acceleration estimate. - Dashboard visualisation
+and basic diagnostic plots.
+
+The current scope does not include a live vehicle connection, a
+calibrated multi-sensor fusion pipeline, or formal ISO 2631 ride-comfort
+certification.
+
+6.  SYSTEM REQUIREMENTS
+
+Hardware: - Laptop or desktop computer. - Recommended 8 GB RAM or
+more. - Optional recorded sensor data from an accelerometer or vehicle
+measurement system.
+
+Software: - Windows, Linux or macOS. - Python 3. - Visual Studio Code or
+another Python editor. - Streamlit for the dashboard. - NumPy and SciPy
+for numerical processing. - Pandas for data handling. - Scikit-learn for
+machine learning. - Plotly for interactive visualisation.
+
+The project dependencies are listed in the requirements.txt file.
+
+7.  SYSTEM ARCHITECTURE
+
+The prototype follows this workflow:
+
+Input Data | v CSV Upload and Column Selection | v Sensor Data
+Processing (timestamp handling, filtering and dropout checks) |
++——————————-+ | | v v Physics-Based Quarter-Car Processed Sensor Signal
+Suspension Model | | | +—————+—————+ | v Feature / Metric Calculation |
+v Machine-Learning Estimate | v Streamlit Dashboard | v Plots, Metrics
+and Diagnostics
+
+The architecture separates data input, signal processing, physical
+simulation, machine learning and visualisation. In the current
+prototype, the uploaded acceleration signal and the selected simulation
+scenario are analysed in parallel. They are not yet combined through a
+fully calibrated sensor-fusion estimator.
+
+8.  METHODOLOGY
+
+8.1 Data Input
+
+The dashboard accepts a CSV file containing timestamp and vertical
+acceleration columns. A speed column may also be supplied. The user
+selects the relevant columns through the interface. A sample file named
+PS12_sensor_sample_demo.csv is included for demonstration.
+
+The sample CSV is synthetically generated for testing the application.
+It is not a real vehicle recording. Real sensor data should be used for
+final validation.
+
+8.2 Sensor Data Processing
+
+The sensor pipeline performs basic preparation of uploaded measurements.
+Timestamp values are used to organise the signal. Filtering is applied
+to reduce unwanted high-frequency noise. The pipeline also checks for
+possible missing or dropped samples.
+
+Filtering helps make the signal easier to analyse, but filter settings
+must be selected according to the sensor, sampling rate and frequency
+range of interest. Excessive filtering may remove useful vibration
+information.
+
+8.3 Physics-Based Suspension Model
+
+A quarter-car model represents one wheel and the corresponding portion
+of the vehicle body. The model contains a sprung mass, an unsprung mass,
+suspension stiffness, suspension damping and tyre stiffness.
+
+The two main degrees of freedom are: - Sprung-mass displacement:
+vertical movement of the vehicle body. - Unsprung-mass displacement:
+vertical movement of the wheel assembly.
+
+A simplified two-degree-of-freedom model can be expressed as:
+
+m_s * z_s_ddot = -c_s * (z_s_dot - z_u_dot) -k_s * (z_s - z_u)
+
+m_u * z_u_ddot = c_s * (z_s_dot - z_u_dot) +k_s * (z_s - z_u) -k_t *
+(z_u - z_r)
+
+Where: m_s = sprung mass m_u = unsprung mass c_s = suspension damping
+coefficient k_s = suspension spring stiffness k_t = tyre stiffness z_s =
+sprung-mass displacement z_u = unsprung-mass displacement z_r = road
+displacement input The double-dot notation represents acceleration, and
+the single-dot notation represents velocity.
+
+The model estimates the response of the vehicle body and wheel assembly
+for a selected road input. It is a simplified representation and does
+not include every feature of a real vehicle.
+
+8.4 Machine-Learning Model
+
+A Random Forest regression model is used to estimate an RMS
+body-acceleration metric from scenario data generated using the physics
+model. Random Forest combines the outputs of multiple decision trees to
+produce a regression estimate.
+
+The training data in the current implementation is generated from
+simulated scenarios. Therefore, the model learns relationships
+represented by the simulation and does not yet establish performance on
+independent real-world vehicle measurements.
+
+The dashboard’s tree-agreement value is a simple indication of variation
+among tree predictions. It is not a calibrated probability or a
+guaranteed confidence score.
+
+8.5 Dashboard
+
+The Streamlit dashboard provides controls for: - Road condition. -
+Vehicle speed in km/h. - Sprung mass per quarter in kg. - Suspension
+damping in N·s/m. - Sampling frequency in Hz.
+
+The dashboard also supports CSV upload and column selection. It presents
+measured RMS acceleration, digital-twin RMS acceleration and the
+machine-learning estimate. Additional tabs provide sensor/model plots,
+road and suspension information, residuals and data-quality information,
+and evaluation views.
+
+9.  IMPLEMENTATION
+
+The project is organised into the following files:
+
+app.py Runs the Streamlit dashboard and connects the input, simulation,
+model and visualisation components.
+
+physics_twin.py Contains the quarter-car physics simulation.
+
+sensor_pipeline.py Contains functions for timestamp handling, filtering,
+dropout checks and a basic sensor-fusion helper.
+
+train_model.py Generates simulation scenarios and trains the Random
+Forest regression model.
+
+download_dataset.py Provides a dataset-download workflow for the
+configured public dataset record. Downloaded source files may require
+inspection and conversion before they can be used by the dashboard.
+
+requirements.txt Lists the Python packages required by the project.
+
+README.md Contains project setup and execution instructions.
+
+Typical setup commands from the project directory:
+
+    python -m venv .venv
+    .venv\Scripts\activate
+    pip install -r requirements.txt
+    python train_model.py
+    python download_dataset.py
+    streamlit run app.py
+
+The dataset-download command is optional for running the demonstration
+dashboard. The sample CSV can be used to test the upload workflow.
+
+10. RESULTS AND OBSERVATIONS
+
+During the demonstration run, the dashboard displayed the following
+example values:
+
+Measured RMS acceleration: 0.487 m/s^2 Digital-twin RMS acceleration:
+0.294 m/s^2 ML comfort estimate: 0.384 m/s^2 Tree-agreement indicator:
+81.1%
+
+These values are example outputs from the demonstrated setup and
+uploaded sample data. The sample CSV is synthetic, and the
+machine-learning model is trained using simulation-generated labels. The
+values therefore demonstrate that the software pipeline and dashboard
+can produce and display outputs; they do not prove real-world prediction
+accuracy.
+
+The difference between measured RMS and digital-twin RMS indicates that
+the uploaded signal and the selected simulation scenario do not produce
+identical responses. This difference may result from the synthetic
+input, simplified model assumptions, selected road profile and parameter
+mismatch.
+
+RMS acceleration is calculated as the square root of the mean of squared
+acceleration samples. It is a useful summary metric, but it is not by
+itself a complete ride-comfort assessment. A formal comfort evaluation
+would require appropriate frequency weighting and evaluation procedures,
+such as those specified in ISO 2631.
+
+11. TESTING
+
+The prototype can be tested using the following cases:
+
+Test 1: Dashboard launch Expected result: The Streamlit application
+opens successfully in a browser.
+
+Test 2: CSV upload Expected result: A valid CSV file is accepted and its
+available columns can be selected.
+
+Test 3: Signal processing Expected result: The selected acceleration
+signal is processed and diagnostic information is displayed.
+
+Test 4: Parameter changes Expected result: Changing road condition,
+speed, sprung mass or damping updates the simulation output.
+
+Test 5: Machine-learning estimate Expected result: The trained model
+produces an RMS acceleration estimate for the supported input scenario.
+
+Test 6: Invalid or incomplete data Expected result: Missing required
+columns or unusable data should be reported or handled without
+presenting the input as valid measurement data.
+
+Testing should also be repeated with independently recorded sensor
+datasets before making claims about real-world accuracy.
+
+12. LIMITATIONS
+
+The current implementation has the following limitations:
+
+1.  The included demonstration CSV is synthetic rather than a real
+    vehicle measurement.
+2.  The machine-learning training labels are generated by the physics
+    simulation.
+3.  The current dashboard uses a selected road scenario; it does not
+    fully infer road profile from uploaded sensor data.
+4.  The sensor-fusion helper is not yet integrated into the complete
+    dashboard workflow as a validated multi-sensor estimator.
+5.  Live streaming from an IMU, smartphone or embedded controller is not
+    implemented.
+6.  Tree-to-tree agreement is not a statistically calibrated confidence
+    probability.
+7.  RMS acceleration alone is not a complete ISO 2631 ride-comfort
+    evaluation.
+8.  The quarter-car model simplifies real vehicle dynamics and parameter
+    variation.
+
+These limitations should be considered when interpreting the displayed
+results.
+
+13. FUTURE ENHANCEMENTS
+
+The project can be improved through the following developments:
+
+1.  Integrate real accelerometer, gyroscope, GPS and vehicle CAN data.
+
+2.  Implement time-aligned multi-sensor fusion and sensor calibration.
+
+3.  Add live data streaming through an ESP32, Raspberry Pi or compatible
+    acquisition device.
+
+4.  Estimate road roughness from recorded vibration and vehicle-speed
+    data.
+
+5.  Validate the quarter-car model using measured suspension parameters
+    and independent datasets.
+
+6.  Train and evaluate machine-learning models using real measured data
+    and suitable reference labels.
+
+7.  Add frequency-weighted acceleration and ISO 2631-based evaluation
+    where appropriate.
+
+8.  Add model-error metrics such as MAE, RMSE and R-squared on a
+    held-out test dataset.
+
+9.  Improve uncertainty estimation and distinguish it from simple tree
+    agreement.
+
+10. Extend the model to half-car or full-car dynamics.
+
+11. CONCLUSION
+
+The project develops a prototype AI-enabled suspension digital twin for
+analysing vehicle vibration and estimating an RMS acceleration metric.
+It combines a simplified quarter-car physics model, a basic
+sensor-processing pipeline, a Random Forest regression model and an
+interactive Streamlit dashboard.
+
+The implementation demonstrates how sensor data, simulation and machine
+learning can be brought together in a single software workflow. The
+dashboard allows users to change vehicle and road parameters, upload
+acceleration data and inspect the resulting metrics and plots.
+
+The current results are demonstration outputs and should not be treated
+as validated real-vehicle comfort predictions. The next major step is to
+integrate real multi-sensor measurements, connect the sensor-fusion
+pipeline, and validate the model against independent experimental data.
+With these improvements, the system can become a more reliable tool for
+suspension analysis and ride-comfort research.
+
+15. REFERENCES AND TECHNICAL RESOURCES
+
+16. Python documentation: https://docs.python.org/3/
+
+17. NumPy documentation: https://numpy.org/doc/
+
+18. SciPy documentation: https://docs.scipy.org/doc/scipy/
+
+19. Pandas documentation: https://pandas.pydata.org/docs/
+
+20. Scikit-learn documentation: https://scikit-learn.org/stable/
+
+21. Streamlit documentation: https://docs.streamlit.io/
+
+22. Plotly Python documentation: https://plotly.com/python/
+
+23. ISO 2631-1, Mechanical vibration and shock — Evaluation of human
+    exposure to whole-body vibration — Part 1: General requirements.
+    Consult the official standard for formal evaluation procedures.
+
+PROJECT DETAILS
+
+Project Title: AI-Enabled Suspension Digital Twin with Sensor Fusion for
+Ride Comfort Prediction
+
+Prepared by: Keerthana T
+
+Programme: B.E. Computer Science and Engineering
+
+Institution: Panimalar Engineering College, Chennai
+
+End of Report
